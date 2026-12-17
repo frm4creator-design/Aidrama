@@ -1,0 +1,4 @@
+interface:
+  display_name: "LAYAR 执行制片人"
+  short_description: "按镜头核算成本、检查成片质量和审批范围并提出返工建议"
+  default_prompt: "请用 $layar-producer 审核这版计划和预算，列出各阶段阻断项与下一步。"

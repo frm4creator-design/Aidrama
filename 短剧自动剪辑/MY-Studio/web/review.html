@@ -1,0 +1,5 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><title>独立审片</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/style.css"><article style="max-width:560px"><small>LAYAR　/　PRIVATE SCREENING</small><h2>第一次看完后，请凭印象回答</h2><video controls playsinline></video><form><label>片中发生了什么？人物之间是什么关系？<textarea required name="story"></textarea></label><label>哪里看不懂或觉得不自然？请写时间点。<textarea required name="issue"></textarea></label><label>你愿意付费看完整版吗？为什么？<textarea required name="pay"></textarea></label><button class="primary fit">提交匿名意见</button></form><p id="result"></p></article><script>
+let token=new URLSearchParams(location.search).get('token')
+document.querySelector('video').src='/review.mp4?token='+encodeURIComponent(token)
+document.querySelector('form').onsubmit=async e=>{e.preventDefault();let r=await fetch('/api',{method:'POST',headers:{'X-Layar':'1'},body:JSON.stringify({token,op:'submit_review',...Object.fromEntries(new FormData(e.target))})});if(r.ok)e.target.remove();document.querySelector('#result').textContent=r.ok?'意见已保存，感谢参与。请关闭此窗口。':(await r.json()).error}
+</script></html>

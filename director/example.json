@@ -1,0 +1,144 @@
+{
+  "title": "雨伞认领处",
+  "ms": "Payung Siapa",
+  "episode": 1,
+  "duration": 30,
+  "speed": 1.1,
+  "subtitle": "Classic",
+  "hook": 0.25,
+  "goal": "两个陌生人都要领走同一把伞。",
+  "hookText": "两只手同时抓住伞柄。",
+  "turn": "第二个人也知道手柄上的刻字。",
+  "ending": "修伞人找回两把被调换的伞。",
+  "cliff": "两人为何都知道刻字？",
+  "visual": "Portrait 9:16 in a quiet lost property office. Natural side light.",
+  "budget": {
+    "cap": 3000,
+    "episodes": 40,
+    "spent": 0,
+    "pending": 0,
+    "done": 0,
+    "reserve": 0.1
+  },
+  "notes": "公开测试项目 · 色卡占位。",
+  "evidence": {},
+  "assets": [
+    {
+      "id": "r0",
+      "title": "争伞",
+      "kind": "占位"
+    },
+    {
+      "id": "r1",
+      "title": "指认",
+      "kind": "占位"
+    },
+    {
+      "id": "r2",
+      "title": "同名",
+      "kind": "占位"
+    },
+    {
+      "id": "r3",
+      "title": "刻字",
+      "kind": "占位"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "A",
+      "mode": "cloud",
+      "seconds": 8,
+      "quote": 16,
+      "setup": "Naturalistic Malaysian drama, two adult customers shelter from heavy rain."
+    },
+    {
+      "id": "B",
+      "mode": "cloud",
+      "seconds": 8,
+      "quote": 16,
+      "setup": "Naturalistic Malaysian drama, two adult customers shelter from heavy rain."
+    },
+    {
+      "id": "C",
+      "mode": "cloud",
+      "seconds": 8,
+      "quote": 16,
+      "setup": "Naturalistic Malaysian drama, two adult customers shelter from heavy rain."
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01",
+      "start": 0.0,
+      "end": 7.5,
+      "job": "A",
+      "asset": "r0",
+      "title": "争伞",
+      "action": "两只手同时抓住伞柄",
+      "line": "Ini payung saya",
+      "speaker": "客人甲",
+      "voice": "现场",
+      "sync": 2.5,
+      "expression": "先低头再抬眼",
+      "transition": "循视线切"
+    },
+    {
+      "id": "S02",
+      "start": 7.5,
+      "end": 15.0,
+      "job": "B",
+      "asset": "r1",
+      "title": "指认",
+      "action": "另一位客人指向伞柄内侧",
+      "line": "Ada nama saya kat sini",
+      "speaker": "客人乙",
+      "voice": "现场",
+      "sync": 2.5,
+      "expression": "先低头再抬眼",
+      "transition": "循视线切"
+    },
+    {
+      "id": "S03",
+      "start": 15.0,
+      "end": 22.5,
+      "job": "C",
+      "asset": "r2",
+      "title": "同名",
+      "action": "先到的客人转动伞柄 回头",
+      "line": "Nama awak pun Amir",
+      "speaker": "客人甲",
+      "voice": "现场",
+      "sync": 2.5,
+      "expression": "先低头再抬眼",
+      "transition": "循视线切"
+    },
+    {
+      "id": "S04",
+      "start": 22.5,
+      "end": 30.0,
+      "job": "",
+      "asset": "r3",
+      "title": "刻字",
+      "action": "侧光落在伞柄的刻字上",
+      "line": "",
+      "speaker": "",
+      "voice": "",
+      "sync": 0,
+      "expression": "侧光",
+      "transition": "循视线切"
+    }
+  ],
+  "editor": [
+    {
+      "at": "S01",
+      "title": "动作钩子",
+      "body": "让两只手先同时伸向同一件失物。"
+    },
+    {
+      "at": "S04",
+      "title": "留一条物证",
+      "body": "镜尾让刻字读得清楚。"
+    }
+  ]
+}

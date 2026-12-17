@@ -53,3 +53,9 @@
 !短剧自动剪辑/MY-Studio/ffprobe-compat
 !短剧自动剪辑/MY-Studio/stories.example.json
 !短剧自动剪辑/MY-Studio/web/
+**/versions/
+**/private/
+**/project.json
+director/*.json
+!director/example.json
+director/assets/

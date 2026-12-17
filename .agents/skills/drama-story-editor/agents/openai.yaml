@@ -1,0 +1,4 @@
+interface:
+  display_name: "LAYAR 剧本主编"
+  short_description: "先盲读，再逐秒核对钩子、人物动机、反转和结尾追看力"
+  default_prompt: "用 $drama-story-editor 盲读本集，指出流失秒点并给出不新增场景的改写。"

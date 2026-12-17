@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>示范故事 · 三周与四个周五</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:82px;--teal:#006552;--ink:#202e2a;--rust:#8d3925;--line:#d6d7cb}body{margin:0;background:#f9f8f2;color:var(--ink);font:16px/1.65 system-ui,'PingFang SC',sans-serif}
+header{background:#102e2c;color:#fcf6ea;padding:42px 0 38px}main,.wrap{width:min(1220px,92%);margin:auto}
+header small,small,b{font:600 13px/1.5 ui-monospace,monospace;letter-spacing:.04em;color:var(--teal)}
+header small{color:#b6ddc8;letter-spacing:.13em}h1,h2,h3,p{margin:0}h1{font:600 clamp(32px,4.5vw,60px)/1.2 'Songti SC',serif;letter-spacing:.04em;margin:15px 0}
+header p{max-width:780px;color:#e3eae5}nav{position:sticky;top:0;background:#f9f8f2fa;border-bottom:1px solid var(--line);z-index:2}
+nav .wrap{display:flex;align-items:center;gap:24px;padding:13px 0;flex-wrap:wrap}a{color:var(--teal);font-weight:650;text-decoration:none}a:hover{text-decoration:underline}select{margin-left:auto;padding:7px;font-size:14px;background:white;border:1px solid #99afa3;border-radius:5px;max-width:100%}
+#gallery,#support{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}h2{font-size:clamp(23px,2.4vw,30px);margin:25px 0 12px;line-height:1.3}
+img{width:100%;height:auto;display:block;background:#e2d4c8;border-radius:4px}.labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:14px;margin:12px 0 26px;line-height:1.55}
+.labels small{display:block;color:var(--rust);margin-top:7px;letter-spacing:0;font-size:12px}
+[id]:target:not(section){background:#e3ecdf;box-shadow:0 0 0 5px #e3ecdf}
+#support{grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 0 42px}#support div{padding-top:10px;border-top:1px solid var(--line)}#support p,.note{font-size:14px;color:#52655f;margin:6px 0}
+#timeline{padding:30px 0 16px;border-top:2px solid var(--teal)}.day{display:grid;grid-template-columns:1fr 2.35fr;gap:42px;border-top:1px solid var(--teal);padding:25px 0 44px}.dayHead{position:sticky;top:88px;align-self:start}.dayHead h2{margin-top:6px}.episode{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.episode b{font-size:19px}.episode p{margin:7px 0}.tag{display:inline-block;padding:3px 9px;margin:4px 7px 2px 0;font-size:13px;background:#deebe3;border-radius:4px}
+footer{padding:24px 0 44px;border-top:1px solid var(--line);color:#52655f}
+@media(max-width:850px){#gallery,#support,.day{grid-template-columns:1fr;gap:18px}.dayHead{position:static}nav .wrap{gap:12px}nav a{font-size:14px}select{font-size:13px}.labels{font-size:13px;gap:8px}}
+@media(max-width:590px){nav .wrap{padding:8px 0;gap:7px 20px}select{width:100%}html{scroll-padding-top:100px}.labels small{font-size:11px}header{padding:25px 0}}
+@media print{nav{display:none}header{color:#202e2a;background:white}header p,header small{color:inherit}.dayHead{position:static}.episode,.gallery{break-inside:avoid}main,.wrap{width:100%}}
+</style>
+<header><div class="wrap"><small>LAYAR　/　LAYAR DEMO　 /　V4</small>
+<h1>服装与连续性</h1><p>从日程查看造型与出镜角色。</p></div></header>
+<nav><div class="wrap"><a href="#gallery">主角试装</a><a href="#other">群像搭配</a><a href="#timeline">40 集剧情</a>
+<select aria-label="按时间跳转" id="jump"><option value="">跳转到剧情日</option>%%SELECT%%</select></div></nav>
+<main>
+<section id="gallery">%%GALLERY%%</section>
+<p class="note">试装照用于核对服装全貌。正片维持七分身和 20% 头顶留白。试装图不替换原始定妆照。</p>
+<h2 id="other">七位配角的服装安排</h2>
+<section id="support">%%SUPPORT%%</section>
+<h2 id="timeline">分集剧情与换装</h2>
+<p class="note">点人物编号查看该套造型。前三集有逐镜稿，后续为分集提纲。</p>
+%%DAYS%%
+<footer>《示范故事》　/　四十集 · 每集三十秒　　<a href="#gallery">回到试装图 ↑</a></footer>
+</main>
+<script>document.getElementById('jump').onchange=function(){if(this.value)location.hash=this.value;this.selectedIndex=0}</script>
+</html>

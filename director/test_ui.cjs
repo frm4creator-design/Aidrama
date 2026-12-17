@@ -1,0 +1,60 @@
+/* Optional, offline browser check. Accepts an example or a private plan and tests a temporary copy. */
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path')
+const {spawn}=require('node:child_process'),{once}=require('node:events'),assert=require('node:assert/strict')
+const { chromium }=require(require.resolve("playwright",{paths:[__dirname,path.join(os.homedir(),".cache/codex-runtimes/codex-primary-runtime/dependencies/node")]}))
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'layar-desk-'))
+const input=path.resolve(process.argv[2]||'example.json'),plan=path.join(dir,'project.json')
+const original=JSON.parse(fs.readFileSync(input))
+fs.copyFileSync(input,plan)
+fs.mkdirSync(path.join(dir,'assets'))
+for(const a of original.assets)if(a.file&&/^[\w.-]+$/.test(a.file))fs.copyFileSync(path.join(path.dirname(input),'assets',a.file),path.join(dir,'assets',a.file))
+const worker=spawn('python3',['-B','desk.py',plan,'--port','0'],{cwd:__dirname,stdio:['ignore','pipe','inherit']})
+async function test(){
+ let browser
+ try{
+ const url=(await once(worker.stdout,'data'))[0].toString().match(/http:\/\/127.0.0.1:\d+/)[0]
+ const mac='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+ browser=await chromium.launch({headless:true,executablePath:fs.existsSync(mac)?mac:undefined})
+ const ctx=await browser.newContext({viewport:{width:1440,height:930}})
+ const errors=[]
+ await ctx.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():(errors.push(r.request().url()),r.abort()))
+ const page=await ctx.newPage()
+ page.on('pageerror',e=>errors.push(e.message))
+ page.setDefaultTimeout(4500)
+ const click=s=>page.click(s)
+ await page.goto(url)
+ await page.waitForSelector('#rail .chosen')
+ await page.waitForLoadState('networkidle')
+ assert.equal(await page.locator('#rail button').count(),original.shots.length)
+ await page.screenshot({path:path.join(dir,'screen.png'),fullPage:true})
+ console.log(dir)
+ for(const w of [320,390,768,1024,1440]){
+  await page.setViewportSize({width:w,height:930})
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+w)
+ }
+ await click('[data-at="S01"]');await click('#play');await page.waitForTimeout(300);await click('#play')
+ assert(Number(await page.inputValue('#seek'))>.05)
+ await click('#next');await click('#goedit')
+ await page.fill('[data-key="line"]','Boleh saya tanya')
+ await click('[data-tab="3"]');await page.waitForSelector('#episodes')
+ const posted=()=>page.waitForResponse(r=>r.url().endsWith('/audit'))
+ await Promise.all([posted(),page.selectOption('#episodes','50')])
+ await Promise.all([posted(),page.selectOption('[data-job="0"]','reuse')])
+ await page.waitForSelector('#side:has-text("1760")')
+ await click('[data-tab="2"]')
+ await page.setInputFiles('#files',{name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')})
+ await click('[data-asset^="local-"]')
+ const saved=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/save')),click('#save')])
+ assert.equal(saved[0].status(),200)
+ await page.reload()
+ await page.waitForSelector('[data-asset^="local-"]')
+ await click('#next');assert.match(await page.innerText('#frame'),/Boleh saya tanya/)
+ assert.equal(await page.locator('#frame img').count(),1)
+ assert.equal(JSON.parse(fs.readFileSync(plan)).editorStale,true)
+ assert.equal(fs.readdirSync(path.join(dir,'versions')).length,1)
+ const status=await page.evaluate(async()=>Promise.all([{},{"X-Desk":"1"}].map(async h=>(await fetch('/save',{method:'POST',headers:h,body:'{"revision":"old"}'})).status)))
+ assert.deepEqual(status,[403,409]);assert.deepEqual(errors,[])
+ console.log('PASS layout, hook, preview, edit, budget, browser import, binding, version, stale review, CSRF, concurrency, offline')
+ }finally{if(browser)await browser.close();worker.kill()}
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAYAR · 导演工作台</title><link rel="stylesheet" href="/desk.css">
+<header><div class="brand"><span class="symbol">◩</span> LAYAR</div><div class="muted">导演工作台</div>
+<span class="push" id="state">载入中</span><button id="download">导出计划 ↓</button><button class="mint" id="save">保存版本</button></header>
+<main>
+<section id="intro"></section>
+<div id="desk">
+<section class="box library">
+<div class="bar"><b>参考素材</b><button class="push" id="add">＋ 导入</button><button id="folder">文件夹</button></div>
+<input hidden multiple accept="video/*,image/*" id="files" type="file"><input type="file" webkitdirectory multiple hidden id="folders">
+<div class="search"><input id="query" type="search" placeholder="搜索参考图与视频"><select id="kind" aria-label="素材分类"></select></div>
+<div class="assets" id="assets"></div>
+<div class="foot" id="hint">点击素材绑定当前镜头 · 拖入文件可导入</div>
+</section>
+<section class="box player">
+<div class="bar"><b>动态分镜</b><span class="label">静帧预演 · 无声</span><small class="push" id="number"></small></div>
+<div class="screen" id="screen"><div id="frame"></div></div>
+<div class="ctrl"><button aria-label="上一镜" id="prev">❮</button><button id="play" aria-label="播放或暂停">▶</button><button aria-label="下一镜" id="next">❯</button>
+<input type="range" id="seek" min="0" value="0" step=".01" aria-label="预览时间"><small id="clock"></small></div>
+</section>
+<section class="box right"><nav class="bar" id="tabs"></nav><div id="side"></div></section>
+</div>
+<section class="box timeline"><div class="bar"><b>镜头时间线</b><small id="summary"></small><small class="push">色带按素材批次区分</small></div><div id="rail"></div></section>
+<div class="foot" id="status"></div>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="/desk.js"></script></html>
