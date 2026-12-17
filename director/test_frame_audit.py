@@ -12,6 +12,10 @@ class TestReview(unittest.TestCase):
         self.holds = [[24,48],[96,120]]
         self.rows = [dict(frame=i, diff_full=.01 if 24<i<48 or i>96 else 3) for i in range(120)]
 
+    def test_default_continuous(self):
+        self.assertEqual(len(check_holds(self.rows,24)),2)
+        self.assertEqual(check_holds([dict(frame=i,diff_full=.2) for i in range(80)],24),[])
+
     def test_hold_is_inclusive_of_landing_frame(self):
         self.assertEqual(check_holds(self.rows,24,self.holds),[])
 

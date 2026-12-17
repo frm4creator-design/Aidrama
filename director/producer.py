@@ -33,7 +33,7 @@ def prompts(p):
         out.append(dict(id=job['id'],seconds=job['seconds'],images=list(dict.fromkeys(refs)),
             setup=job['setup'],still=job['setup']+' '+p['visual']+' Natural skin and hands. Single portrait film still, no grid or text.',
             video='\n'.join([p['visual'],job['setup'],*steps,
-                'Establish positions before changing angle. Cut on movement, gaze or a new decision. Hold on the listener after the reveal. Keep screen direction and hand continuity. No subtitles, text, music or watermarks.'])))
+                'Establish positions before changing angle. Cut on movement, gaze or a new decision. Keep the listener breathing and reacting after the reveal. Continuous live action through the first and last frames. Never freeze or loop frames. If a call comes in, show the physical phone lighting up and the recipient reacting, with a clear view of the screen for compositing. Keep screen direction and hand continuity. No subtitles, text, music or watermarks.'])))
     return out
 
 def audit(p,video=None):

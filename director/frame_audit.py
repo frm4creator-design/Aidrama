@@ -100,14 +100,14 @@ def analyze(path, dest, board=False):
     return result
 
 
-def check_holds(rows, fps, spans):
-    """Verify two planned one-second holds and catch accidental mid-shot stalls."""
+def check_holds(rows, fps, spans=()):
+    """Check continuous motion by default. Two holds are supported for archive review."""
     n = len(rows)
-    if not n or len(spans) != 2 or fps <= 0:
-        raise ValueError('Need two holds and a nonempty CFR scan')
+    if not n or len(spans) not in (0, 2) or fps <= 0:
+        raise ValueError('Need zero or two holds and a nonempty CFR scan')
     mask = np.zeros(n, dtype=bool)
     issues = []
-    if spans[0][1] > spans[1][0] or spans[1][1] != n:
+    if spans and (spans[0][1] > spans[1][0] or spans[1][1] != n):
         issues.append('holds overlap or the second hold does not end on the last frame')
     changes = np.asarray([float(r['diff_full']) for r in rows])
     if not np.isfinite(changes).all() or any(int(r['frame']) != i for i,r in enumerate(rows)):
@@ -137,12 +137,14 @@ if __name__ == '__main__':
     ap.add_argument('file',type=Path)
     ap.add_argument('output',type=Path)
     ap.add_argument('--board',action='store_true',help='Local shot thumbnails for manual review')
-    ap.add_argument('--holds',type=Path,help='JSON file containing {"holds":[[start,end],[start,end]]} in frames, exclusive ends')
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--reference',action='store_true',help='Report only, for study material')
+    mode.add_argument('--holds',type=Path,help='Archive only, JSON file containing {"holds":[[start,end],[start,end]]} in frames, exclusive ends')
     args = ap.parse_args()
     stats = analyze(args.file,args.output,args.board)
     print(json.dumps(stats))
-    if args.holds:
-        intervals = json.loads(args.holds.read_text())['holds']
+    if not args.reference:
+        intervals = json.loads(args.holds.read_text())['holds'] if args.holds else []
         with (args.output/'frames.csv').open() as f:
             errors = check_holds(list(csv.DictReader(f)),stats['fps'],intervals)
         (args.output/'holds.json').write_text(json.dumps(dict(holds=intervals,issues=errors)))

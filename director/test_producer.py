@@ -28,9 +28,22 @@ class TestProducer(unittest.TestCase):
     def test_prompt(self):
         self.p['shots'][0].update(voice='设备',line='SECRET',sync=0)
         s=producer.prompts(self.p)[0]['video']
+        self.assertIn('Never freeze',s)
+        self.assertIn('physical phone',s)
         self.assertIn('Lips still',s)
         self.assertNotIn('SECRET',s)
         self.assertIn('7.75s',producer.prompts(self.p)[1]['video'])
+    def test_repeated_frames_block_screening(self):
+        import tempfile, subprocess
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'hold.mp4'
+            subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i',
+                            'color=c=blue:s=480x854:r=24:d=1','-f','lavfi','-i',
+                            'sine=frequency=400:duration=1','-c:v','mpeg4','-c:a','aac',str(path)],check=True)
+            report=producer.scan(path,1)
+            self.assertEqual(report['adjacentIdentical'],23)
+            self.assertTrue(any('相邻重复' in e for e in report['errors']))
+
     def test_invalid(self):
         for n in [float('nan'),float('inf'),-3,True]:
             self.p['budget']['spent']=n
