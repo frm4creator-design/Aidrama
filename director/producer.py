@@ -3,6 +3,7 @@ import argparse, json, math, re, sys, subprocess, os, shutil
 from pathlib import Path
 from collections import defaultdict
 from story_logic import check_story
+from dialogue_review import script_notes, pending_checks
 
 HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parent / '短剧自动剪辑' / 'MY-Studio'
@@ -33,7 +34,7 @@ def prompts(p):
         out.append(dict(id=job['id'],seconds=job['seconds'],images=list(dict.fromkeys(refs)),
             setup=job['setup'],still=job['setup']+' '+p['visual']+' Natural skin and hands. Single portrait film still, no grid or text.',
             video='\n'.join([p['visual'],job['setup'],*steps,
-                'Establish positions before changing angle. Cut on movement, gaze or a new decision. Keep the listener breathing and reacting after the reveal. Continuous live action through the first and last frames. Never freeze or loop frames. If a call comes in, show the physical phone lighting up and the recipient reacting, with a clear view of the screen for compositing. Keep screen direction and hand continuity. No subtitles, text, music or watermarks.'])))
+                'Establish positions before changing angle. Cut on movement, gaze or a new decision. Keep the listener breathing and reacting after the reveal. Continuous live action through the first and last frames. Never freeze or loop frames. If a call comes in, show the physical phone lighting up and the recipient reacting, with a clear view of the screen for compositing. Keep screen direction and hand continuity. Keep the receiver upright at the ear, or screen up for speakerphone. Match grip, screen angle and eyeline across cuts. No subtitles, text, music or watermarks.'])))
     return out
 
 def audit(p,video=None):
@@ -77,6 +78,7 @@ def audit(p,video=None):
         if r['line'] and (r['voice'] not in ['现场','OS','设备'] or not r['speaker']):add(1,k,'声源未标注','指定画内、设备或画外声')
         if re.search(r'[\u4e00-\u9fff.,!?;:。！？，：]',r['line']):add(4,k,'字幕含标点、标签或中文','只保留马来语口语文本')
         if r['line'] and len(r['line'].split())>3.5*(sync or d):pending(1,k,'台词可能过密','按 1.10× 试读，先删冗词再调整镜长')
+        for reason,fix in script_notes(r):pending(1,k,reason,fix)
         if r['job']:used[r['job']]+=d+(speed-1)*sync
         elif not r.get('insertVerified'):pending(2,k,'插镜尚未核实来源','确认可用时长和使用权，需新生成时补入预算')
         elapsed=b
@@ -106,6 +108,7 @@ def audit(p,video=None):
         qc=scan(Path(video),duration)
         for note in qc['errors']:add(5,'文件',note,'核实导出规格和剪辑点')
         for note in qc['notes']:pending(5,'文件',note,'人工回看对应位置')
+        for ref,reason,fix in pending_checks(p,qc['sha256']):pending(5,ref,reason,fix)
         if p.get('verifiedHash')!=qc['sha256']:pending(5,'版本','此文件未绑定签收记录','核对当前文件指纹，旧版签收不能沿用')
     else:pending(5,'文件','尚未提交成片','导出后检查片长、音画、黑场、定格、帧率与峰值')
     return dict(issues=issues,stages=STAGES,cost=dict(episode=paid,base=round(projected,2),reserve=round(total-projected,2),total=round(total,2),limit=cap),qc=qc,canSpend=False,

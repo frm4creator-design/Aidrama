@@ -15,13 +15,58 @@ function stats(){
  const last=(github.runs||[])[0]
  show(el('stats'),card('审片版已导出',films.filter(f=>f.ready).length,target?'/ '+target+' 集':'集',target?films.filter(f=>f.ready).length/target:0),card('Higgsfield 回片',jobs,'/ '+orders.reduce((s,o)=>s+o.count,0)+' 条',jobs/Math.max(1,orders.reduce((s,o)=>s+o.count,0))),card('本剧订单报价合计',cost,'/ '+cap+' credits',cap?cost/cap:0),card('GitHub 最近运行',last?'#'+last.run_number:'—',last?status(state(last)):'暂无记录',null))
 }
-function play(e){
- const video=document.querySelector('video');video.src='/media/'+e.id+'.mp4'
- show(el('caption'),tag('b','',e.id+'　'+e.name),tag('p','',e.note));el('viewer').showModal();video.play().catch(()=>{})
+function play(e,at=0,mode='full',note=e.note){
+ const video=document.querySelector('video'),blind=mode==='audio'
+ video.muted=mode==='silent'
+ video.classList.toggle('blind',blind)
+ video.onloadedmetadata=()=>{video.currentTime=Math.max(0,at-.5)}
+ video.src='/media/'+e.id+'.mp4?rev='+encodeURIComponent(e.sha256||'')
+ show(el('caption'),tag('b','',e.id+'　'+(blind?'只听声音':e.name)),tag('p','',blind?'先复述听到的原句，再对照台词。':note))
+ el('viewer').showModal()
+ video.play().catch(()=>{})
 }
-el('viewer').onclose=()=>{const v=document.querySelector('video');v.pause();v.removeAttribute('src');v.load()}
+el('viewer').onclose=()=>{const v=document.querySelector('video');v.onloadedmetadata=null;v.pause();v.removeAttribute('src');v.load()}
+function drawReview(){
+ const group=el('issues'),selected=el('episode').value
+ show(group)
+ let pending=0,total=0
+ for(const e of project.episodes||[]){
+  if(selected&&e.id!==selected)continue
+  for(const item of e.review||[]){
+   const key=JSON.stringify(['layar-review',e.sha256,e.id,item.at,item.title,item.detail])
+   const options=['待复核','通过','退修']
+   const row=tag('article','issue'),jump=tag('button','jump','▶ '+e.id+'　'+Number(item.at).toFixed(2)+' s')
+   jump.disabled=!e.ready
+   jump.onclick=()=>play(e,item.at,el('listen').value,item.detail)
+   const decision=tag('select')
+   decision.setAttribute('aria-label',e.id+' '+item.title)
+   for(const t of options)decision.append(tag('option','',t))
+   decision.disabled=!e.sha256
+   try{const saved=e.sha256&&localStorage.getItem(key);if(options.includes(saved))decision.value=saved}
+   catch{decision.disabled=true;el('saveInfo').textContent='浏览器已禁用本地存储，复核标记不可用。'}
+   total++
+   if(decision.value!=='通过')pending++
+   else if(el('pending').checked)continue
+   decision.onchange=()=>{
+    try{localStorage.setItem(key,decision.value);drawReview()}
+    catch{decision.value='待复核';el('saveInfo').textContent='本地保存失败，请检查浏览器存储权限。'}
+   }
+   decision.className=decision.value==='退修'?'bad':decision.value==='通过'?'ok':'wait'
+   row.append(jump,show(tag('div'),tag('b','',item.title),tag('p','',item.detail)),decision)
+   group.append(row)
+  }
+ }
+ if(!group.children.length)group.append(tag('p','dim',total?'当前筛选下没有待核项':'暂无时间码记录'))
+ el('remaining').textContent=pending+' / '+total+' 项需复核'
+}
+el('pending').onchange=el('episode').onchange=drawReview
 function drawProject(d){
- project=d;el('title').textContent=d.title||'制片总览'
+ project=d
+ const filter=el('episode'),selection=filter.value
+ show(filter,new Option('全部',''),...(d.episodes||[]).map(e=>new Option(e.id,e.id)))
+ filter.value=selection
+ drawReview()
+ el('title').textContent=d.title||'制片总览'
  el('local').textContent='本机 · '+stamp(d.updated)
  show(el('films'),...(d.episodes||[]).map(e=>{
  const b=tag('button','film'),poster=tag('div','poster')
@@ -52,7 +97,8 @@ async function refresh(){el('reload').disabled=true
  fetch('/actions').then(r=>r.json()).then(drawGit).catch(()=>{el('conn').textContent='连接中断';el('conn').className='wait'})]);el('reload').disabled=false}
 function openTab(tab){
  for(const b of document.querySelectorAll('nav button')){b.classList.toggle('on',tab===b.dataset.tab);b.setAttribute('aria-pressed',String(tab===b.dataset.tab))}
- el('work').classList.toggle('hidden',tab!=='all');el('cols').classList.toggle('single',tab==='git');el('cols').classList.toggle('hidden',tab==='flow');el('flow').classList.toggle('hidden',tab==='git');el('detail').classList.toggle('hidden',tab==='git')
+ el('review').classList.toggle('hidden',tab!=='review')
+ el('work').classList.toggle('hidden',tab!=='all');el('cols').classList.toggle('single',tab==='git');el('cols').classList.toggle('hidden',tab==='flow'||tab==='review');el('flow').classList.toggle('hidden',tab==='git'||tab==='review');el('detail').classList.toggle('hidden',tab==='git'||tab==='review')
 }
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{location.hash=b.dataset.tab;openTab(b.dataset.tab)}
 window.onhashchange=()=>openTab(location.hash.slice(1)||'all');window.onhashchange()

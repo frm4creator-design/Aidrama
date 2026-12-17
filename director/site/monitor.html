@@ -1,8 +1,14 @@
 <!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAYAR · 制片总览</title><link rel="stylesheet" href="/monitor.css"><body>
-<header><div class="wrap bar"><strong class="logo"><i>▶</i> LAYAR</strong><nav><button data-tab="all" class="on">制片总览</button><button data-tab="git">GitHub Actions</button><button data-tab="flow">制作流程</button></nav><button id="reload">↻　刷新</button></div></header>
+<header><div class="wrap bar"><strong class="logo"><i>▶</i> LAYAR</strong><nav><button data-tab="all" class="on">制片总览</button><button data-tab="review">审片问题</button><button data-tab="git">GitHub Actions</button><button data-tab="flow">制作流程</button></nav><button id="reload">↻　刷新</button></div></header>
 <main class="wrap">
 <div class="title"><div><small>AI CINEMA STUDIO　 /　 MY</small><h1 id="title">制片总览</h1></div><a id="repo" href="https://github.com/frm4creator-design/Aidrama/actions" target="_blank" rel="noreferrer">frm4creator-design / Aidrama　↗</a></div>
 <div class="stats" id="stats"></div>
+<section id="review" class="hidden">
+<div class="sectionTitle"><h2>逐镜复核</h2><span id="remaining" aria-live="polite"></span></div>
+<div class="filters"><label>集数 <select id="episode"><option value="">全部</option></select></label><label>播放 <select id="listen"><option value="full">画面与原声</option><option value="audio">只听声音</option><option value="silent">静音看画面</option></select></label><label><input type="checkbox" id="pending"> 隐藏已通过</label></div>
+<p class="dim" id="saveInfo">点击时间提前半秒播放。复核标记只保存在此浏览器，换版后重新核对。不会触发付费、签收或发布。</p>
+<div id="issues"></div>
+</section>
 <div class="cols" id="cols">
 <section id="work"><div class="sectionTitle"><h2>剧集与审片</h2><span id="local">本机</span></div><div class="episodeGrid" id="films"></div></section>
 <section id="git"><div class="sectionTitle"><h2>GitHub Actions</h2><span id="conn">连接中</span></div><div id="latest">正在读取仓库记录</div><div id="runs"></div></section>
