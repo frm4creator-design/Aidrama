@@ -56,3 +56,22 @@ class TestProducer(unittest.TestCase):
     def test_no_inference(self):
         with patch('pipeline.invoke',side_effect=AssertionError('network')):
             self.assertEqual(desk.pack(self.p)['report']['status'],'待核')
+
+    def test_only_witnesses_know(self):
+        a,b,c=self.p['shots'][:3]
+        fact=dict(who='主角',fact='钥匙藏在花盆下')
+        a['learns']=[dict(fact,who='观众',evidence='空镜中钥匙露出')]
+        b['needsFacts']=[fact]
+        c['learns']=[dict(fact,evidence='主角搬开花盆')]
+        result=desk.pack(self.p)['report']
+        self.assertTrue(any(x['ref']==b['id'] and '钥匙' in x['reason'] for x in result['issues']))
+        self.p['knownBefore']=[dict(fact,evidence='前集主角亲手放入')]
+        self.assertFalse(any('钥匙' in x['reason'] for x in producer.audit(self.p)['issues']))
+        a['forgetFacts']=[fact]
+        self.assertTrue(any('钥匙' in x['reason'] for x in producer.audit(self.p)['issues']))
+
+    def test_missing_evidence_and_framing(self):
+        first=self.p['shots'][0]
+        first.update(learns=[dict(who='主人',fact='访客的身份')],framing='Medium two-shot')
+        self.assertTrue(any('缺少可见' in x['reason'] for x in producer.audit(self.p)['issues']))
+        self.assertIn('Medium two-shot',producer.prompts(self.p)[0]['video'])

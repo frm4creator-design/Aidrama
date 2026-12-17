@@ -59,3 +59,6 @@
 director/*.json
 !director/example.json
 director/assets/
+**/dashboard.json
+**/actions-snapshot.json
+**/*.ms.srt

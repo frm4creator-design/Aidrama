@@ -66,3 +66,11 @@ python3 -B studio.py
 ## 自动验证
 
 在全新副本运行 bash ci/check.sh。只验证合成样例、预算、提示词、盲读隔离和工作流，不需要生产账号。可选安装 Node、Playwright 和 Chromium，在 director 和 MY-Studio 两个目录分别运行 node test_ui.cjs。浏览器测试只访问本机。测试通过不代表作品已通过观众审片。
+
+### 本机制片看板
+
+运行 `python3 -B director/monitor.py --studio "/path/to/private/delivery"`，打开 http://127.0.0.1:8773/ 。省略 --studio 时只读取公开仓库的 GitHub Actions。服务只监听本机，不需要令牌。每 30 秒读取本地状态，公开 API 缓存 125 秒，连接失败时标出上次快照。视频和本机制作数据不会上传到 GitHub。结束时在运行服务的终端按 Ctrl+C。
+
+本机交付文件夹可以包含 dashboard.json、EP01.mp4 和同名 JPG。dashboard.json 支持 title、updated（ISO 时间）、target、cap、orders（每项包括 cost、completed 和 count）、episodes（每项包括 id、name、duration、status、ready 和 note）、tasks（每项为名称、状态、说明的三元组）和 notes。预算统计按本剧订单，不能用共享账户余额差推算。
+
+`python3 -B director/review_cut.py CUT.mp4 30 cuts.csv CUT.ms.srt --logic evidence.json` 检查媒体、切点、马来语字幕与知情范围。cuts.csv 至少需要 in、out、source 三列，单位秒。evidence.json 与剧本共用 shots 格式，见 drama-story-editor 技能。未标注的逻辑、表情、口型、方言、真实观众意愿和版权仍需另审。GitHub 的 push、pull_request 和手动检查只执行合成测试，不能在云端启动收费生成、访问私人原片或发布剧集。

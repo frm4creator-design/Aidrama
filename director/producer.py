@@ -2,6 +2,7 @@
 import argparse, json, math, re, sys, subprocess, os, shutil
 from pathlib import Path
 from collections import defaultdict
+from story_logic import check_story
 
 HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parent / '短剧自动剪辑' / 'MY-Studio'
@@ -24,13 +25,15 @@ def prompts(p):
             talk='Lips still. No voice. Add offscreen sound in post.'
             if r['voice']=='现场' and r['line']:
                 talk=f"Only {r['speaker']} says “{r['line']}” in natural Malaysian Malay at normal speed, exact lip sync."
-            steps.append(f"{t:.2f}–{t+length:.2f}s {r['action']} {r['expression']} {talk}")
+            framing = str(r.get('framing') or '').strip()
+            camera = f" Camera: {framing}." if framing else ""
+            steps.append(f"{t:.2f}–{t+length:.2f}s {r['action']} {r['expression']} {talk}{camera}")
             refs.append(r['asset'])
             t+=length
         out.append(dict(id=job['id'],seconds=job['seconds'],images=list(dict.fromkeys(refs)),
             setup=job['setup'],still=job['setup']+' '+p['visual']+' Natural skin and hands. Single portrait film still, no grid or text.',
             video='\n'.join([p['visual'],job['setup'],*steps,
-                'Hard cuts motivated by movement or gaze. Keep eyelines and hands continuous. No subtitles, text, music or watermarks.'])))
+                'Establish positions before changing angle. Cut on movement, gaze or a new decision. Hold on the listener after the reveal. Keep screen direction and hand continuity. No subtitles, text, music or watermarks.'])))
     return out
 
 def audit(p,video=None):
@@ -40,6 +43,9 @@ def audit(p,video=None):
     def pending(stage,ref,reason,fix):add(stage,ref,reason,fix,'待核')
     shots=p['shots']; duration=seconds(p['duration']); speed=seconds(p['speed'])
     if not shots or not 30<=duration<=40 or not 0<speed<=2:raise ValueError('检查片长、镜头和语速')
+    continuity_errors, _ = check_story(p)
+    for ref, reason in continuity_errors:
+        add(1,ref,reason,'补一个看见或听见证据的动作，或将人物决定后移')
     if not p.get('goal') or not p.get('turn'):add(0,'意图','缺少目标或决定','写出谁想要什么，最后采取什么行动')
     if not p.get('ending') or '待定' in p.get('ending',''):add(0,'全季','结局未确定','先写女主如何解决核心矛盾')
     if seconds(p['hook'])>3 or not p.get('hookText'):add(1,'开头','前三秒缺冲突','将因果最明确的动作或拒绝提前')

@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAYAR · 制片总览</title><link rel="stylesheet" href="/monitor.css"><body>
+<header><div class="wrap bar"><strong class="logo"><i>▶</i> LAYAR</strong><nav><button data-tab="all" class="on">制片总览</button><button data-tab="git">GitHub Actions</button><button data-tab="flow">制作流程</button></nav><button id="reload">↻　刷新</button></div></header>
+<main class="wrap">
+<div class="title"><div><small>AI CINEMA STUDIO　 /　 MY</small><h1 id="title">制片总览</h1></div><a id="repo" href="https://github.com/frm4creator-design/Aidrama/actions" target="_blank" rel="noreferrer">frm4creator-design / Aidrama　↗</a></div>
+<div class="stats" id="stats"></div>
+<div class="cols" id="cols">
+<section id="work"><div class="sectionTitle"><h2>剧集与审片</h2><span id="local">本机</span></div><div class="episodeGrid" id="films"></div></section>
+<section id="git"><div class="sectionTitle"><h2>GitHub Actions</h2><span id="conn">连接中</span></div><div id="latest">正在读取仓库记录</div><div id="runs"></div></section>
+</div>
+<section id="flow"><div class="sectionTitle"><h2>从导演到交付</h2><span>点开查看依据</span></div><div id="process"></div></section>
+<section id="detail"><h2>制片复核</h2><div id="notes"></div></section>
+<footer><span>仅本机可见　·　只读</span><span id="time" aria-live="polite"></span></footer></main>
+<dialog id="viewer"><form method="dialog"><button aria-label="关闭">×</button></form><video controls playsinline></video><div id="caption"></div></dialog>
+<script src="/monitor.js"></script></body></html>
