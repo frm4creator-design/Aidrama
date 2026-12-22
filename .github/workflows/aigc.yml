@@ -2,7 +2,7 @@ name: AIGC studio proposals
 on:
   workflow_dispatch:
   schedule:
-    - cron: '47 * * * *'
+    - cron: '47 2 * * *'
   push:
     branches: [main]
     paths: [.github/workflows/aigc.yml]
@@ -13,7 +13,7 @@ concurrency:
   group: studio-research
   cancel-in-progress: false
 env:
-  LAB: ea3add7123b93abff7845e7179e4951bb98bbc08
+  LAB: 80d4ff6dde43dfdf58d68290c206b15f801f314b
 jobs:
   verify:
     if: github.ref == 'refs/heads/main'
