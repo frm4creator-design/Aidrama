@@ -13,7 +13,7 @@ concurrency:
   group: studio-research
   cancel-in-progress: false
 env:
-  LAB: 36c181725a505031a1d88ed1354328ebfbbba420
+  LAB: ea3add7123b93abff7845e7179e4951bb98bbc08
 jobs:
   verify:
     if: github.ref == 'refs/heads/main'
