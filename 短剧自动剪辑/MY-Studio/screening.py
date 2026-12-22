@@ -36,7 +36,7 @@ def scan(source,seconds,marks=None):
     if abs(rate-24)>.03:notes.append("帧率非 24 fps，按原片时间核对")
     raw,diag=run('ffmpeg',['-nostdin','-loglevel','info','-xerror',*src,'-an','-t','48','-vf',
         'blackdetect=d=0.24:pix_th=0.08,freezedetect=n=-60dB:d=0.20,scale=27:48:flags=area',
-        '-vsync','0','-pix_fmt','rgb24','-f','rawvideo','-'])
+        '-fps_mode','passthrough','-pix_fmt','rgb24','-f','rawvideo','-'])
     size=27*48*3;count=len(raw)//size
     if not count or abs(count-length*rate)>1.1:errors.append("解码帧数与时长不一致")
     blacks=re.findall(r'black_start:([\d.]+) black_end:([\d.]+)',diag)
@@ -45,7 +45,7 @@ def scan(source,seconds,marks=None):
         (errors if float(x)<.1 or float(y)>length-.12 else notes).append("黑场 "+x+"–"+y+" 秒")
     for t in freezes:notes.append("低运动 "+t+" 秒起，复看手势、呼吸与屏幕变化")
     hashes,_=run('ffmpeg',['-nostdin','-v','error','-xerror',*src,'-map','0:v:0','-t','48',
-                         '-vsync','0','-f','framemd5','-'])
+                         '-fps_mode','passthrough','-f','framemd5','-'])
     ids=[line.rsplit(b',',1)[-1].strip() for line in hashes.splitlines() if line and not line.startswith(b'#')]
     if len(ids)!=count:errors.append('原画逐帧校验数量不符')
     repeated=[i for i in range(1,len(ids)) if ids[i]==ids[i-1]]
