@@ -25,7 +25,7 @@ def review(video, seconds, timeline, subtitles, annotated=None):
     prev=0
     for block in re.split(r'\n\s*\n',caption):
         lines=block.splitlines()
-        if len(lines)<3 or not re.fullmatch(r'\d\d:\d\d:\d\d,\d{3} --> \d\d:\d\d:\d\d,\d{3}',lines[1]):
+        if len(lines)<3 or not re.fullmatch(r'\d\d:[0-5]\d:[0-5]\d,\d{3} --> \d\d:[0-5]\d:[0-5]\d,\d{3}',lines[1]):
             info['errors'].append('字幕时间格式异常')
             continue
         def ts(v):
