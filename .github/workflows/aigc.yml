@@ -1,0 +1,76 @@
+name: AIGC studio proposals
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 * * * *'
+  push:
+    branches: [main]
+    paths: [.github/workflows/aigc.yml]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: studio-research
+  cancel-in-progress: false
+env:
+  LAB: 36c181725a505031a1d88ed1354328ebfbbba420
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      proposal: ${{ steps.build.outputs.proposal }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: studio
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: frm4creator-design/AIGC
+          ref: ${{ env.LAB }}
+          path: lab
+          persist-credentials: false
+      - name: Check lab safeguards
+        working-directory: lab
+        run: python3 -B -m unittest -v
+      - name: Compare baseline, candidate and held-out examples
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B lab/bench.py prepare studio
+      - name: Run the full studio suite with synthetic media
+        if: steps.build.outputs.proposal != ''
+        working-directory: studio
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python3 -m venv "$RUNNER_TEMP/checks"
+          source "$RUNNER_TEMP/checks/bin/activate"
+          python3 -m pip install Pillow numpy
+          bash ci/check.sh
+  submit:
+    needs: verify
+    if: needs.verify.result == 'success' && needs.verify.outputs.proposal != '' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: frm4creator-design/AIGC
+          ref: ${{ env.LAB }}
+          path: lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: studio
+      - name: Reconstruct tested files and open one review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROPOSAL: ${{ needs.verify.outputs.proposal }}
+        run: python3 -B lab/bench.py submit studio
