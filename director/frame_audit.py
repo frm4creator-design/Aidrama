@@ -49,7 +49,7 @@ def analyze(path, dest, board=False):
     dims = (90,160)
     size = dims[0]*dims[1]*3
     delta, full, level, light, keys = [], [], [], [], []
-    with sp.Popen(common+['-an','-vf','scale=90:160:flags=area','-vsync','0','-pix_fmt','rgb24','-f','rawvideo','-'], stdout=sp.PIPE) as p:
+    with sp.Popen(common+['-an','-vf','scale=90:160:flags=area','-fps_mode','passthrough','-pix_fmt','rgb24','-f','rawvideo','-'], stdout=sp.PIPE) as p:
         while True:
             block = p.stdout.read(size)
             if not block:
